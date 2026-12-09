@@ -1,0 +1,2546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareFirst | Doctor Appointment Booking System (Demo)</title>
+  <meta name="description" content="Academic appointment booking prototype. Fictional data only.">
+  <style>
+    :root {
+      /* Patient Interface Tokens (Light, White & Teal) */
+      --p-bg: #ffffff;
+      --p-bg-subtle: #f0fdfa;
+      --p-surface: #ffffff;
+      --p-border: #e2e8f0;
+      --p-border-strong: #cbd5e1;
+      --p-ink: #0f172a;
+      --p-muted: #475569;
+      --p-brand: #0d9488;
+      --p-brand-hover: #0f766e;
+      --p-brand-light: #ccfbf1;
+      --p-brand-soft: #f0fdfa;
+      --p-brand-border: #99f6e4;
+      --p-radius: 14px;
+      --p-radius-sm: 10px;
+      --p-shadow: 0 4px 14px rgba(13, 148, 136, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
+
+      /* Clinic Console Tokens (Dark Sidebar, Compact Admin) */
+      --c-bg: #f1f5f9;
+      --c-sidebar: #0f172a;
+      --c-sidebar-hover: #1e293b;
+      --c-sidebar-active: #2563eb;
+      --c-sidebar-text: #e2e8f0;
+      --c-sidebar-muted: #94a3b8;
+      --c-surface: #ffffff;
+      --c-border: #cbd5e1;
+      --c-ink: #0f172a;
+      --c-muted: #475569;
+      --c-accent: #2563eb;
+      --c-accent-hover: #1d4ed8;
+      --c-radius: 6px;
+
+      /* Shared Status Tokens */
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-light: #fef2f2;
+      --danger-border: #fecaca;
+      --success-bg: #f0fdf4;
+      --success-ink: #15803d;
+      --success-border: #bbf7d0;
+      --warning-bg: #fffbeb;
+      --warning-ink: #b45309;
+      --warning-border: #fde68a;
+      --cancelled-bg: #f1f5f9;
+      --cancelled-ink: #64748b;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--p-ink);
+      background: var(--p-bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Simulated Next.js App Router URL & Middleware Bar */
+    .router-bar {
+      background: #090d16;
+      color: #cbd5e1;
+      padding: 8px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .router-url-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 560px;
+    }
+
+    .router-badge {
+      background: #1e293b;
+      color: #38bdf8;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    .router-input {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-family: var(--mono);
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .router-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+
+    .router-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .router-btn:hover {
+      background: #475569;
+    }
+
+    .router-quick-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================
+       INTERFACE A: PATIENT LAYOUT (/app/*, /login, /signup)
+       Light design, white background, teal accent, friendly
+       ===================================================== */
+    .patient-shell {
+      min-height: calc(100vh - 45px);
+      background: var(--p-bg);
+      color: var(--p-ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .patient-navbar {
+      background: var(--p-surface);
+      border-bottom: 2px solid var(--p-brand-border);
+      padding: 14px 24px;
+    }
+
+    .patient-navbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .patient-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--p-ink);
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .patient-logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--p-brand);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+
+    .patient-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .patient-nav-link {
+      font: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--p-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .patient-nav-link:hover {
+      color: var(--p-brand-hover);
+      background: var(--p-brand-soft);
+    }
+
+    .patient-nav-link.active {
+      background: var(--p-brand);
+      color: #ffffff;
+    }
+
+    .patient-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      background: var(--p-brand-soft);
+      border: 1px solid var(--p-brand-border);
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--p-brand-hover);
+    }
+
+    .patient-main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+      flex: 1;
+    }
+
+    .patient-card {
+      background: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius);
+      box-shadow: var(--p-shadow);
+      padding: 28px;
+    }
+
+    .patient-btn {
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .patient-btn-primary {
+      background: var(--p-brand);
+      color: #ffffff;
+    }
+
+    .patient-btn-primary:hover {
+      background: var(--p-brand-hover);
+    }
+
+    .patient-btn-secondary {
+      background: #ffffff;
+      color: var(--p-ink);
+      border-color: var(--p-border-strong);
+    }
+
+    .patient-btn-secondary:hover {
+      background: var(--p-brand-soft);
+      border-color: var(--p-brand);
+    }
+
+    .patient-btn-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .patient-btn-danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* =====================================================
+       INTERFACE B: CLINIC CONSOLE LAYOUT (/clinic/*)
+       Dark left sidebar, compact admin tables & metrics
+       ===================================================== */
+    .clinic-shell {
+      min-height: calc(100vh - 45px);
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      background: var(--c-bg);
+      color: var(--c-ink);
+    }
+
+    @media (max-width: 820px) {
+      .clinic-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .clinic-sidebar {
+      background: var(--c-sidebar);
+      color: var(--c-sidebar-text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 16px;
+      border-right: 1px solid #1e293b;
+    }
+
+    .clinic-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 20px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 16px;
+    }
+
+    .clinic-brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--c-accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .clinic-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .clinic-nav-btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--c-sidebar-muted);
+      background: transparent;
+      border: none;
+      border-radius: var(--c-radius);
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .clinic-nav-btn:hover {
+      background: var(--c-sidebar-hover);
+      color: #ffffff;
+    }
+
+    .clinic-nav-btn.active {
+      background: var(--c-sidebar-active);
+      color: #ffffff;
+    }
+
+    .clinic-sidebar-footer {
+      border-top: 1px solid #1e293b;
+      padding-top: 16px;
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clinic-staff-box {
+      background: #1e293b;
+      padding: 10px 12px;
+      border-radius: var(--c-radius);
+      font-size: 13px;
+    }
+
+    .clinic-main {
+      padding: 24px 32px 48px;
+      overflow-x: auto;
+    }
+
+    .clinic-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--c-border);
+    }
+
+    .clinic-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--c-ink);
+    }
+
+    .clinic-subtitle {
+      font-size: 13px;
+      color: var(--c-muted);
+      margin: 2px 0 0 0;
+    }
+
+    .clinic-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .clinic-kpi-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--c-radius);
+      padding: 16px 20px;
+    }
+
+    .clinic-kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--c-muted);
+    }
+
+    .clinic-kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--c-ink);
+      margin-top: 4px;
+    }
+
+    .clinic-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--c-radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .clinic-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--c-radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clinic-btn-primary {
+      background: var(--c-accent);
+      color: #ffffff;
+    }
+
+    .clinic-btn-primary:hover {
+      background: var(--c-accent-hover);
+    }
+
+    .clinic-btn-secondary {
+      background: #ffffff;
+      color: var(--c-ink);
+      border-color: var(--c-border);
+    }
+
+    .clinic-btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .clinic-btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Dark Clinic Auth Screen (/clinic/login) */
+    .clinic-auth-shell {
+      min-height: calc(100vh - 45px);
+      background: #0b1120;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .clinic-auth-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      max-width: 440px;
+      width: 100%;
+      padding: 32px;
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .clinic-input {
+      font: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      border-radius: 5px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      width: 100%;
+    }
+
+    .clinic-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+
+    /* Shared Form Controls & Tables */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .input, .select, .textarea {
+      font: inherit;
+      font-size: 15px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--p-border-strong);
+      background: #ffffff;
+      color: var(--p-ink);
+      width: 100%;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--p-brand);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+    }
+
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .alert-error {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success-ink);
+      border: 1px solid var(--success-border);
+    }
+
+    .doctor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .specialty-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--p-brand-soft);
+      color: var(--p-brand-hover);
+      border: 1px solid var(--p-brand-border);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .slot-btn {
+      font: inherit;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--p-brand-border);
+      background: var(--p-brand-soft);
+      color: var(--p-ink);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--p-brand);
+      background: var(--p-brand-light);
+    }
+
+    .slot-btn.selected {
+      background: var(--p-brand);
+      border-color: var(--p-brand);
+      color: #ffffff;
+    }
+
+    .slot-btn:disabled {
+      background: var(--cancelled-bg);
+      border-color: var(--p-border);
+      color: var(--cancelled-ink);
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--c-border);
+      border-radius: var(--c-radius);
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--c-muted);
+      font-weight: 700;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--c-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .status-confirmed {
+      background: var(--success-bg);
+      color: var(--success-ink);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-cancelled {
+      background: var(--cancelled-bg);
+      color: var(--cancelled-ink);
+      border: 1px solid #cbd5e1;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #cbd5e1;
+      border-top-color: var(--p-brand);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+    }
+
+    .code-block {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <!-- Simulated Next.js App Router & Middleware Bar for testing routes & security -->
+  <div class="router-bar" aria-label="Next.js App Router Inspector">
+    <form class="router-url-form" id="router-url-form">
+      <span class="router-badge">Academic Demo</span>
+      <input type="text" class="router-input" id="router-url-input" value="/login" aria-label="Route path">
+      <button type="submit" class="router-btn">Go</button>
+    </form>
+    <div class="router-quick-links">
+      <button type="button" class="router-btn" data-nav="/login">/login</button>
+      <button type="button" class="router-btn" data-nav="/signup">/signup</button>
+      <button type="button" class="router-btn" data-nav="/clinic/login">/clinic/login</button>
+      <button type="button" class="router-btn" data-nav="/app/find-doctor">/app/find-doctor</button>
+      <button type="button" class="router-btn" data-nav="/clinic/dashboard">/clinic/dashboard</button>
+      <button type="button" class="router-btn" data-nav="/">Home</button>
+    </div>
+  </div>
+
+  <div role="note" style="padding:8px 16px;background:#fffbeb;color:#92400e;text-align:center;font-size:13px">Academic prototype • Browser-only demo storage and simulated authentication • Use fictional data and demo passwords only. No real clinic bookings.</div>
+  <!-- Main Application Mount -->
+  <div id="app-mount"></div>
+  <div id="modal-mount"></div>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // 1. CRYPTO HELPER (No plain-text passwords stored anywhere)
+      // =========================================================================
+      async function hashPassword(password, emailSalt) {
+        const raw = 'sb_salt_v1:' + String(emailSalt).toLowerCase().trim() + ':' + password;
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        // Fallback deterministic non-plaintext hash
+        let h = 2166136261;
+        for (let i = 0; i < raw.length; i++) {
+          h ^= raw.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'sha256_sim_' + (h >>> 0).toString(16);
+      }
+
+      // Pre-computed hashes for seeded demo accounts so no plain-text password is stored
+      const SEED_PATIENT_ID = '11111111-1111-4111-8111-111111111101';
+      const SEED_OTHER_PATIENT_ID = '11111111-1111-4111-8111-111111111102';
+      const SEED_RECEPTION_ID = '22222222-2222-4222-8222-222222222201';
+
+      // =========================================================================
+      // 2. INITIAL DATABASE SEED (Doctors, Slots, Profiles, Auth Users, Appointments)
+      // =========================================================================
+      function getInitialDoctors() {
+        return [
+          { id: 'doc-1', name: 'Dr. Elena Rostova', specialty: 'Family Medicine' },
+          { id: 'doc-2', name: 'Dr. Marcus Vance', specialty: 'Cardiology' },
+          { id: 'doc-3', name: 'Dr. Priya Nair', specialty: 'Dermatology' },
+          { id: 'doc-4', name: 'Dr. Samuel Chen', specialty: 'Pediatrics' }
+        ];
+      }
+
+      function getInitialSlots() {
+        const slots = [];
+        const today = new Date();
+        const times = [
+          { start: '09:00', end: '09:30' },
+          { start: '10:00', end: '10:30' },
+          { start: '11:30', end: '12:00' },
+          { start: '14:00', end: '14:30' },
+          { start: '15:30', end: '16:00' }
+        ];
+        ['doc-1', 'doc-2', 'doc-3', 'doc-4'].forEach((docId, docIdx) => {
+          times.forEach((t, timeIdx) => {
+            const d = new Date(today);
+            // Make some slots today so "Today's Appointments" card has live data, and others tomorrow
+            d.setDate(d.getDate() + (timeIdx % 2));
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const dateStr = `${yyyy}-${mm}-${dd}`;
+            slots.push({
+              id: `slot-${docIdx + 1}0${timeIdx + 1}`,
+              doctor_id: docId,
+              start_at: `${dateStr}T${t.start}`,
+              end_at: `${dateStr}T${t.end}`
+            });
+          });
+        });
+        return slots;
+      }
+
+      function getInitialProfiles() {
+        return [
+          {
+            id: SEED_PATIENT_ID,
+            full_name: 'Alex Rivera',
+            role: 'patient',
+            created_at: '2025-02-10T09:00:00Z'
+          },
+          {
+            id: SEED_OTHER_PATIENT_ID,
+            full_name: 'Jordan Taylor',
+            role: 'patient',
+            created_at: '2025-02-11T10:30:00Z'
+          },
+          {
+            id: SEED_RECEPTION_ID,
+            full_name: 'Sarah Jenkins (Front Desk)',
+            role: 'reception',
+            created_at: '2025-01-15T08:00:00Z'
+          }
+        ];
+      }
+
+      function getInitialAppointments() {
+        return [
+          {
+            id: 'BK-1001',
+            slot_id: 'slot-101',
+            patient_id: SEED_PATIENT_ID,
+            status: 'confirmed',
+            reason: 'Annual physical examination and blood pressure check'
+          },
+          {
+            id: 'BK-1002',
+            slot_id: 'slot-202',
+            patient_id: SEED_PATIENT_ID,
+            status: 'cancelled',
+            reason: 'Routine cardiology consultation'
+          },
+          {
+            id: 'BK-1003',
+            slot_id: 'slot-301',
+            patient_id: SEED_OTHER_PATIENT_ID,
+            status: 'confirmed',
+            reason: 'Skin rash follow-up consultation'
+          }
+        ];
+      }
+
+      // Safe localStorage wrapper
+      function readStore(key, fallbackFn) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (_) {}
+        const initial = fallbackFn();
+        try { localStorage.setItem(key, JSON.stringify(initial)); } catch (_) {}
+        return initial;
+      }
+
+      function writeStore(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+      }
+
+      let doctorsStore = readStore('carefirst_demo_v1_doctors', getInitialDoctors);
+      let slotsStore = readStore('carefirst_demo_v1_slots', getInitialSlots);
+      let profilesStore = readStore('carefirst_demo_v1_profiles', getInitialProfiles);
+      let appointmentsStore = readStore('carefirst_demo_v1_appointments', getInitialAppointments);
+      let authUsersStore = [];
+
+      async function initAuthSeed() {
+        try {
+          const raw = localStorage.getItem('carefirst_demo_v1_auth_users');
+          if (raw) {
+            authUsersStore = JSON.parse(raw);
+          }
+        } catch (_) {}
+
+        if (!authUsersStore || authUsersStore.length === 0) {
+          const patHash = await hashPassword('PatientPass123!', 'alex.rivera@example.com');
+          const pat2Hash = await hashPassword('PatientPass123!', 'jordan.taylor@example.com');
+          const recHash = await hashPassword('ClinicAdmin123!', 'reception@clinic.med');
+          authUsersStore = [
+            { id: SEED_PATIENT_ID, email: 'alex.rivera@example.com', password_hash: patHash },
+            { id: SEED_OTHER_PATIENT_ID, email: 'jordan.taylor@example.com', password_hash: pat2Hash },
+            { id: SEED_RECEPTION_ID, email: 'reception@clinic.med', password_hash: recHash }
+          ];
+          writeStore('carefirst_demo_v1_auth_users', authUsersStore);
+        }
+      }
+
+      // =========================================================================
+      // 3. APPLICATION & AUTH SESSION STATE
+      // =========================================================================
+      const state = {
+        currentPath: '/login',
+        authChecking: true,
+        sessionUser: null,   // { id, email }
+        profile: null,       // { id, full_name, role, created_at }
+        deniedAttemptPath: '',
+        alertError: '',
+        alertSuccess: '',
+
+        // Patient UI State
+        searchQuery: '',
+        specialtyFilter: 'ALL',
+        selectedDoctorId: 'doc-1',
+        selectedSlotId: null,
+        bookingReason: '',
+        bookingConfirmation: null,
+        cancelTargetAppointmentId: null,
+
+        // Clinic Staff UI State
+        editingDoctorId: null,
+        editDoctorName: '',
+        editDoctorSpecialty: '',
+        editingSlotId: null,
+        editSlotDoctorId: '',
+        editSlotStart: '',
+        editSlotEnd: '',
+
+        // Password Reset State
+        resetEmailTarget: '',
+
+        // Docs & RLS Test Suite Modal
+        showDocsModal: false,
+        activeDocTab: 'rls-tests',
+        testResults: []
+      };
+
+      const appMount = document.getElementById('app-mount');
+      const modalMount = document.getElementById('modal-mount');
+      const routerUrlInput = document.getElementById('router-url-input');
+
+      // =========================================================================
+      // 4. SUPABASE AUTH + RLS DATABASE ENGINE
+      // =========================================================================
+      const authEngine = {
+        restoreSession: function () {
+          try {
+            const raw = localStorage.getItem('carefirst_demo_v1_active_session');
+            if (!raw) {
+              state.sessionUser = null;
+              state.profile = null;
+              return null;
+            }
+            const parsed = JSON.parse(raw);
+            const foundUser = authUsersStore.find(u => u.id === parsed.userId);
+            const foundProfile = profilesStore.find(p => p.id === parsed.userId);
+            if (!foundUser || !foundProfile) {
+              localStorage.removeItem('carefirst_demo_v1_active_session');
+              state.sessionUser = null;
+              state.profile = null;
+              return null;
+            }
+            state.sessionUser = { id: foundUser.id, email: foundUser.email };
+            state.profile = { ...foundProfile };
+            return { user: state.sessionUser, profile: state.profile };
+          } catch (_) {
+            state.sessionUser = null;
+            state.profile = null;
+            return null;
+          }
+        },
+
+        signInWithPassword: async function (email, password, loginSurface) {
+          const cleanEmail = String(email || '').trim().toLowerCase();
+          if (!cleanEmail || !password) {
+            throw new Error('Please enter both your email address and password.');
+          }
+          const user = authUsersStore.find(u => u.email.toLowerCase() === cleanEmail);
+          const candidateHash = await hashPassword(password, cleanEmail);
+          if (!user || user.password_hash !== candidateHash) {
+            throw new Error('Invalid login credentials. Please check your email and password.');
+          }
+          const profile = profilesStore.find(p => p.id === user.id);
+          if (!profile) {
+            throw new Error('User profile record not found in profiles table.');
+          }
+
+          // Strict Clinic Login rule: If a patient tries to log in at /clinic/login
+          if (loginSurface === 'patient' && profile.role !== 'patient') throw new Error('Please use Staff Login.');
+          if (loginSurface === 'clinic' && profile.role !== 'reception') {
+            throw new Error('This account does not have clinic access.');
+          }
+
+          state.sessionUser = { id: user.id, email: user.email };
+          state.profile = { ...profile };
+          try {
+            localStorage.setItem('carefirst_demo_v1_active_session', JSON.stringify({
+              userId: user.id,
+              email: user.email,
+              issuedAt: new Date().toISOString()
+            }));
+          } catch (_) {}
+
+          return { user: state.sessionUser, profile: state.profile };
+        },
+
+        signUpPatient: async function (fullName, email, password, confirmPassword) {
+          const cleanName = String(fullName || '').trim();
+          const cleanEmail = String(email || '').trim().toLowerCase();
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+          if (!cleanName) {
+            throw new Error('Full name is required.');
+          }
+          if (!emailRegex.test(cleanEmail)) {
+            throw new Error('Please enter a valid email address.');
+          }
+          if (!password || password.length < 8) {
+            throw new Error('Password must be at least 8 characters long.');
+          }
+          if (password !== confirmPassword) {
+            throw new Error('Passwords do not match.');
+          }
+          if (authUsersStore.some(u => u.email.toLowerCase() === cleanEmail)) {
+            throw new Error('An account with this email already exists.');
+          }
+
+          const newId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+            const r = Math.random() * 16 | 0;
+            const v = c === 'x' ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
+          });
+
+          const pwHash = await hashPassword(password, cleanEmail);
+          const newUser = { id: newId, email: cleanEmail, password_hash: pwHash };
+          authUsersStore.push(newUser);
+          writeStore('carefirst_demo_v1_auth_users', authUsersStore);
+
+          // Trigger simulation: automatically create profile with role = 'patient'
+          const newProfile = {
+            id: newId,
+            full_name: cleanName,
+            role: 'patient',
+            created_at: new Date().toISOString()
+          };
+          profilesStore.push(newProfile);
+          writeStore('carefirst_demo_v1_profiles', profilesStore);
+
+          state.sessionUser = { id: newUser.id, email: newUser.email };
+          state.profile = { ...newProfile };
+          try {
+            localStorage.setItem('carefirst_demo_v1_active_session', JSON.stringify({
+              userId: newUser.id,
+              email: newUser.email,
+              issuedAt: new Date().toISOString()
+            }));
+          } catch (_) {}
+
+          return { user: state.sessionUser, profile: state.profile };
+        },
+
+        signOut: async function () {
+          const previousRole = state.profile ? state.profile.role : 'patient';
+          state.sessionUser = null;
+          state.profile = null;
+          state.bookingConfirmation = null;
+          state.selectedSlotId = null;
+          try {
+            localStorage.removeItem('carefirst_demo_v1_active_session');
+          } catch (_) {}
+          if (previousRole === 'reception') {
+            navigate('/clinic/login');
+          } else {
+            navigate('/login');
+          }
+        },
+
+
+      };
+
+      // RLS-Protected Database Operations
+      const rlsDb = {
+        // PROFILES RLS: Users can read/update only their own profile; NO user can change their own role
+        updateProfile: function (targetProfileId, updates, actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current) throw new Error('Demo permission check: Unauthenticated request.');
+          if (current.id !== targetProfileId) {
+            throw new Error('Demo permission check: Users can only update their own profile (id = auth.uid()).');
+          }
+          const existing = profilesStore.find(p => p.id === targetProfileId);
+          if (!existing) throw new Error('Profile not found.');
+          if (updates.role && updates.role !== existing.role) {
+            throw new Error('Demo permission check: No user is permitted to change their own role.');
+          }
+          if (updates.full_name) {
+            existing.full_name = String(updates.full_name).trim();
+          }
+          writeStore('carefirst_demo_v1_profiles', profilesStore);
+          if (state.profile && state.profile.id === existing.id) {
+            state.profile.full_name = existing.full_name;
+          }
+          return existing;
+        },
+
+        // DOCTORS RLS: Anyone can read; only 'reception' can insert, update, delete
+        addDoctor: function (name, specialty, actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current || current.role !== 'reception') {
+            throw new Error('Demo permission check: Only reception staff can add doctors.');
+          }
+          if (!name || !specialty) {
+            throw new Error('Doctor name and specialty are required.');
+          }
+          const newDoc = {
+            id: 'doc-' + crypto.randomUUID(),
+            name: name.trim(),
+            specialty: specialty.trim()
+          };
+          doctorsStore.push(newDoc);
+          writeStore('carefirst_demo_v1_doctors', doctorsStore);
+          return newDoc;
+        },
+
+        updateDoctor: function (docId, name, specialty, actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current || current.role !== 'reception') {
+            throw new Error('Demo permission check: Only reception staff can update doctors.');
+          }
+          const doc = doctorsStore.find(d => d.id === docId);
+          if (!doc) throw new Error('Doctor not found.');
+          if (!name || !specialty) throw new Error('Doctor name and specialty are required.');
+          doc.name = name.trim();
+          doc.specialty = specialty.trim();
+          writeStore('carefirst_demo_v1_doctors', doctorsStore);
+          return doc;
+        },
+
+        deleteDoctor: function (docId, actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current || current.role !== 'reception') {
+            throw new Error('Demo permission check: Only reception staff can delete doctors.');
+          }
+          if (appointmentsStore.some(a => slotsStore.some(s => s.doctor_id === docId && s.id === a.slot_id))) throw new Error('Cannot remove a doctor with appointment history.');
+          doctorsStore = doctorsStore.filter(d => d.id !== docId);
+          slotsStore = slotsStore.filter(s => s.doctor_id !== docId);
+          writeStore('carefirst_demo_v1_doctors', doctorsStore);
+          writeStore('carefirst_demo_v1_slots', slotsStore);
+        },
+
+        // SLOTS RLS: Anyone can read; only 'reception' can insert, update, delete
+        addSlot: function (doctorId, startAt, endAt, actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current || current.role !== 'reception') {
+            throw new Error('Demo permission check: Only reception staff can create slots.');
+          }
+          if (!doctorId || !startAt || !endAt) {
+            throw new Error('Doctor, start time, and end time are required.');
+          }
+          if (new Date(endAt) <= new Date(startAt)) {
+            throw new Error('Validation Error: End time must be strictly after start time.');
+          }
+          const newSlot = {
+            id: 'slot-' + crypto.randomUUID(),
+            doctor_id: doctorId,
+            start_at: startAt,
+            end_at: endAt
+          };
+          slotsStore.push(newSlot);
+          writeStore('carefirst_demo_v1_slots', slotsStore);
+          return newSlot;
+        },
+
+        updateSlot: function (slotId, doctorId, startAt, endAt, actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current || current.role !== 'reception') {
+            throw new Error('Demo permission check: Only reception staff can update slots.');
+          }
+          if (new Date(endAt) <= new Date(startAt)) {
+            throw new Error('Validation Error: End time must be strictly after start time.');
+          }
+          const slot = slotsStore.find(s => s.id === slotId);
+          if (!slot) throw new Error('Slot not found.');
+          if (appointmentsStore.some(a => a.slot_id === slotId && a.status === 'confirmed')) throw new Error('Cannot edit a confirmed booking slot.');
+          slot.doctor_id = doctorId;
+          slot.start_at = startAt;
+          slot.end_at = endAt;
+          writeStore('carefirst_demo_v1_slots', slotsStore);
+          return slot;
+        },
+
+        deleteSlot: function (slotId, actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current || current.role !== 'reception') {
+            throw new Error('Demo permission check: Only reception staff can delete slots.');
+          }
+          if (appointmentsStore.some(a => a.slot_id === slotId)) throw new Error('Cannot remove a slot with appointment history.');
+          slotsStore = slotsStore.filter(s => s.id !== slotId);
+          writeStore('carefirst_demo_v1_slots', slotsStore);
+        },
+
+        // APPOINTMENTS RLS:
+        // - Patients can read only their own appointments (patient_id = auth.uid())
+        // - Reception can read all appointments
+        getVisibleAppointments: function (actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current) return [];
+          if (current.role === 'reception') {
+            return [...appointmentsStore];
+          }
+          return appointmentsStore.filter(a => a.patient_id === current.id);
+        },
+
+        // - Patients can create appointments only when patient_id = auth.uid()
+        createAppointment: function (slotId, reason, requestedPatientId, actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current) {
+            throw new Error('Demo permission check: Must be logged in to book an appointment.');
+          }
+          const targetPatientId = requestedPatientId || current.id;
+          if (current.role !== 'patient' || targetPatientId !== current.id) {
+            throw new Error('Demo permission check: Patients can create appointments only when patient_id = auth.uid().');
+          }
+          if (!reason || reason.trim().length < 5 || reason.trim().length > 200) {
+            throw new Error('Reason for visit is required and must be between 5 and 200 characters.');
+          }
+          if (!slotsStore.some(s => s.id === slotId)) throw new Error('Slot not found.');
+          const existingConfirmed = appointmentsStore.find(a => a.slot_id === slotId && a.status === 'confirmed');
+          if (existingConfirmed) {
+            throw new Error('This slot is already booked. Please choose another available slot.');
+          }
+          const newAppt = {
+            id: 'BK-' + crypto.randomUUID().slice(0, 8),
+            slot_id: slotId,
+            patient_id: current.id,
+            status: 'confirmed',
+            reason: reason.trim()
+          };
+          appointmentsStore.push(newAppt);
+          writeStore('carefirst_demo_v1_appointments', appointmentsStore);
+          return newAppt;
+        },
+
+        // - Patients can cancel only their own appointments
+        cancelAppointment: function (appointmentId, actorProfile) {
+          const current = actorProfile || state.profile;
+          if (!current) {
+            throw new Error('Demo permission check: Unauthenticated request.');
+          }
+          const appt = appointmentsStore.find(a => a.id === appointmentId);
+          if (!appt) {
+            throw new Error('Demo permission check: Appointment not found or access denied.');
+          }
+          if (current.role === 'patient' && appt.patient_id !== current.id) {
+            throw new Error('Demo permission check: You cannot view or cancel another patient’s appointment.');
+          }
+          if (appt.status === 'cancelled') {
+            throw new Error('This appointment is already cancelled.');
+          }
+          appt.status = 'cancelled';
+          writeStore('carefirst_demo_v1_appointments', appointmentsStore);
+          return appt;
+        }
+      };
+
+      // =========================================================================
+      // 5. NEXT.JS MIDDLEWARE & ROUTE PROTECTION SIMULATION
+      // =========================================================================
+      function navigate(rawPath, options = {}) {
+        const path = (rawPath || '/').trim() || '/';
+        state.alertError = options.keepAlerts ? state.alertError : '';
+        state.alertSuccess = options.keepAlerts ? state.alertSuccess : '';
+
+        if (!options.skipLoading) {
+          state.authChecking = true;
+          render();
+        }
+
+        setTimeout(() => {
+          authEngine.restoreSession();
+          state.authChecking = false;
+
+          // Middleware Route Evaluation
+          // 1. Root '/' redirects based on session or shows public patient welcome
+          if (path === '/') {
+            if (state.profile) {
+              state.currentPath = state.profile.role === 'reception' ? '/clinic/dashboard' : '/app/find-doctor';
+            } else {
+              state.currentPath = '/';
+            }
+          }
+          // 2. Protected Patient Routes (/app/*)
+          else if (path.startsWith('/app')) {
+            if (!state.profile) {
+              state.alertError = 'Please sign in to access the patient portal.';
+              state.currentPath = '/login';
+            } else if (state.profile.role === 'reception') {
+              // Requirement: "If reception staff open a patient-only action, keep them inside the clinic interface."
+              state.alertError = 'Reception staff remain inside the Clinic Console interface.';
+              state.currentPath = '/clinic/dashboard';
+            } else {
+              state.currentPath = path === '/app' ? '/app/find-doctor' : path;
+            }
+          }
+          // 3. Protected Clinic Routes (/clinic/* except /clinic/login)
+          else if (path.startsWith('/clinic') && path !== '/clinic/login') {
+            if (!state.profile) {
+              state.alertError = 'Clinic authentication required. Redirected to Clinic Staff Login.';
+              state.currentPath = '/clinic/login';
+            } else if (state.profile.role !== 'reception') {
+              // Requirement: "If a patient somehow lands on a /clinic page, redirect to an Access Denied page."
+              state.deniedAttemptPath = path;
+              state.currentPath = '/access-denied';
+            } else {
+              state.currentPath = path === '/clinic' ? '/clinic/dashboard' : path;
+            }
+          }
+          // 4. Auth Pages when already logged in -> automatic interface routing
+          else if (path === '/login' || path === '/signup' || path === '/clinic/login') {
+            if (state.profile) {
+              state.currentPath = state.profile.role === 'reception' ? '/clinic/dashboard' : '/app/find-doctor';
+            } else {
+              state.currentPath = path;
+            }
+          }
+          // 5. Password Reset & Access Denied
+          else if (path === '/forgot-password' || path === '/reset-password' || path === '/access-denied') {
+            state.currentPath = path;
+          } else {
+            state.currentPath = '/login';
+          }
+
+          if (routerUrlInput) {
+            routerUrlInput.value = state.currentPath;
+          }
+          const routeHash = "#" + state.currentPath;
+          if (location.hash !== routeHash) history.replaceState(null, "", routeHash);
+          render();
+        }, options.skipLoading ? 0 : 120);
+      }
+
+      // =========================================================================
+      // 6. FORMATTING HELPERS
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getDateKey(isoString) {
+        return String(isoString || '').split('T')[0];
+      }
+
+      function formatDateHeading(dateStr) {
+        const parts = String(dateStr).split('-');
+        if (parts.length !== 3) return dateStr;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatTime(isoString) {
+        const dt = new Date(isoString);
+        if (isNaN(dt.getTime())) return isoString;
+        return dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      }
+
+      function formatSlotRange(slot) {
+        return formatTime(slot.start_at) + ' – ' + formatTime(slot.end_at);
+      }
+
+      function isSlotBooked(slotId) {
+        return appointmentsStore.some(a => a.slot_id === slotId && a.status === 'confirmed');
+      }
+
+      function renderAlerts() {
+        let html = '';
+        if (state.alertError) {
+          html += (
+            '<div class="alert-banner alert-error" role="alert">' +
+              '<span>⚠️ ' + escapeHtml(state.alertError) + '</span>' +
+              '<button type="button" class="router-btn" data-action="clear-alerts">Dismiss</button>' +
+            '</div>'
+          );
+        }
+        if (state.alertSuccess) {
+          html += (
+            '<div class="alert-banner alert-success" role="status">' +
+              '<span>✓ ' + escapeHtml(state.alertSuccess) + '</span>' +
+              '<button type="button" class="router-btn" data-action="clear-alerts">Dismiss</button>' +
+            '</div>'
+          );
+        }
+        return html;
+      }
+
+      // =========================================================================
+      // 7. INTERFACE A: PATIENT LAYOUT & PAGES (/app/*, /, /login, /signup)
+      // =========================================================================
+      function renderPatientLayout(innerContentHtml) {
+        const isLoggedPatient = state.profile && state.profile.role === 'patient';
+        const path = state.currentPath;
+
+        return (
+          '<div class="patient-shell">' +
+            '<header class="patient-navbar">' +
+              '<div class="patient-navbar-inner">' +
+                '<button type="button" class="patient-logo" data-nav="' + (isLoggedPatient ? '/app/find-doctor' : '/') + '">' +
+                  '<span class="patient-logo-icon">+</span>' +
+                  '<span>CareFirst Patient Portal</span>' +
+                '</button>' +
+
+                (isLoggedPatient
+                  ? '<nav class="patient-nav-links" aria-label="Patient Navigation">' +
+                      '<button type="button" class="patient-nav-link ' + (path === '/app/find-doctor' || path === '/app/available-slots' ? 'active' : '') + '" data-nav="/app/find-doctor">Find Doctor</button>' +
+                      '<button type="button" class="patient-nav-link ' + (path === '/app/my-appointments' ? 'active' : '') + '" data-nav="/app/my-appointments">My Appointments</button>' +
+                      '<span class="patient-user-pill">' +
+                        '<span>👤 ' + escapeHtml(state.profile.full_name) + '</span>' +
+                        '<span style="font-size:11px; text-transform:uppercase; background:#0d9488; color:#fff; padding:2px 7px; border-radius:999px;">' + escapeHtml(state.profile.role) + '</span>' +
+                      '</span>' +
+                      '<button type="button" class="patient-btn patient-btn-secondary" style="padding:8px 16px; font-size:14px;" data-action="logout">Logout</button>' +
+                    '</nav>'
+                  : '<div class="patient-nav-links">' +
+                      '<button type="button" class="patient-btn patient-btn-secondary" style="padding:8px 18px; font-size:14px;" data-nav="/login">Login</button>' +
+                      '<button type="button" class="patient-btn patient-btn-primary" style="padding:8px 18px; font-size:14px;" data-nav="/signup">Create Patient Account</button>' +
+                    '</div>'
+                ) +
+              '</div>' +
+            '</header>' +
+            '<main class="patient-main">' +
+              renderAlerts() +
+              innerContentHtml +
+            '</main>' +
+          '</div>'
+        );
+      }
+
+      // Public Landing (/)
+      function renderPublicLanding() {
+        return renderPatientLayout(
+          '<div class="patient-card" style="text-align:center; padding:48px 28px; max-width:760px; margin:24px auto;">' +
+            '<span class="specialty-pill" style="margin-bottom:16px;">Welcome to CareFirst Health</span>' +
+            '<h1 style="font-size:36px; font-weight:800; margin:0 0 14px; color:var(--p-ink);">Book Your Doctor Visit Online in Minutes</h1>' +
+            '<p style="font-size:18px; color:var(--p-muted); max-width:560px; margin:0 auto 28px;">' +
+              'Browse trusted specialists, choose a convenient time slot, and manage your personal appointments in our friendly patient portal.' +
+            '</p>' +
+            '<div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">' +
+              '<button type="button" class="patient-btn patient-btn-primary" data-nav="/login">Patient Login</button>' +
+              '<button type="button" class="patient-btn patient-btn-secondary" data-nav="/signup">Create Patient Account</button>' +
+            '</div>' +
+            '<div style="margin-top:32px; padding-top:20px; border-top:1px solid var(--p-border); font-size:14px; color:var(--p-muted);">' +
+              'Are you reception staff? <button type="button" style="background:none; border:none; color:var(--p-brand); font-weight:700; cursor:pointer; text-decoration:underline;" data-nav="/clinic/login">Open Clinic Staff Login (/clinic/login)</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // 1. Patient Login (/login)
+      function renderPatientLoginPage() {
+        return renderPatientLayout(
+          '<div class="patient-card" style="max-width:460px; margin:16px auto;">' +
+            '<div style="margin-bottom:20px;">' +
+              '<span class="specialty-pill">Patient Portal</span>' +
+              '<h1 style="font-size:26px; font-weight:800; margin:10px 0 4px;">Patient Sign In</h1>' +
+              '<p style="color:var(--p-muted); margin:0; font-size:15px;">Sign in to book appointments and view your upcoming visits.</p>' +
+            '</div>' +
+            '<form id="patient-login-form" novalidate>' +
+              '<div class="field-group">' +
+                '<label class="field-label" for="login-email">Email Address</label>' +
+                '<input id="login-email" type="email" class="input" placeholder="you@example.com" required>' +
+              '</div>' +
+              '<div class="field-group">' +
+                '<label class="field-label" for="login-password">Password</label>' +
+                '<input id="login-password" type="password" class="input" placeholder="Enter your password" required>' +
+              '</div>' +
+              '<button type="submit" class="patient-btn patient-btn-primary" style="width:100%; margin-top:6px;">Log In to Patient Portal</button>' +
+            '</form>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px; font-size:14px;">' +
+              '<button type="button" style="background:none; border:none; color:var(--p-brand); font-weight:700; cursor:pointer; padding:0;" data-nav="/signup">Create patient account</button>' +
+              '<button type="button" style="background:none; border:none; color:var(--p-muted); font-weight:600; cursor:pointer; padding:0;" data-nav="/forgot-password">Forgot password?</button>' +
+            '</div>' +
+            '<div style="margin-top:22px; padding:12px; background:var(--p-brand-soft); border:1px dashed var(--p-brand-border); border-radius:10px; font-size:13px;">' +
+              '<div style="font-weight:700; color:var(--p-brand-hover); margin-bottom:6px;">Quick Demo Patient Fill:</div>' +
+              '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                '<button type="button" class="router-btn" style="background:#0d9488; border-color:#0f766e;" data-action="fill-demo-patient">Fill Alex Rivera (Patient)</button>' +
+                '<button type="button" class="router-btn" style="background:#475569;" data-action="fill-demo-patient-2">Fill Jordan Taylor (Patient 2)</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // 2. Patient Signup (/signup)
+      function renderPatientSignupPage() {
+        return renderPatientLayout(
+          '<div class="patient-card" style="max-width:480px; margin:16px auto;">' +
+            '<div style="margin-bottom:20px;">' +
+              '<span class="specialty-pill">New Patient Registration</span>' +
+              '<h1 style="font-size:26px; font-weight:800; margin:10px 0 4px;">Create Patient Account</h1>' +
+              '<p style="color:var(--p-muted); margin:0; font-size:15px;">Your profile will automatically be assigned the <strong>patient</strong> role.</p>' +
+            '</div>' +
+            '<form id="patient-signup-form" novalidate>' +
+              '<div class="field-group">' +
+                '<label class="field-label" for="signup-name">Full Name</label>' +
+                '<input id="signup-name" type="text" class="input" placeholder="e.g. Maya Lin" required>' +
+              '</div>' +
+              '<div class="field-group">' +
+                '<label class="field-label" for="signup-email">Email Address</label>' +
+                '<input id="signup-email" type="email" class="input" placeholder="maya.lin@example.com" required>' +
+              '</div>' +
+              '<div class="field-group">' +
+                '<label class="field-label" for="signup-password">Password (minimum 8 characters)</label>' +
+                '<input id="signup-password" type="password" class="input" placeholder="At least 8 characters" required>' +
+              '</div>' +
+              '<div class="field-group">' +
+                '<label class="field-label" for="signup-confirm">Confirm Password</label>' +
+                '<input id="signup-confirm" type="password" class="input" placeholder="Re-enter your password" required>' +
+              '</div>' +
+              '<button type="submit" class="patient-btn patient-btn-primary" style="width:100%; margin-top:6px;">Sign Up &amp; Continue</button>' +
+            '</form>' +
+            '<div style="margin-top:18px; text-align:center; font-size:14px; color:var(--p-muted);">' +
+              'Already have a patient account? <button type="button" style="background:none; border:none; color:var(--p-brand); font-weight:700; cursor:pointer;" data-nav="/login">Log In</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // 4. Forgot Password (/forgot-password) & Reset Password (/reset-password)
+      function renderForgotPasswordPage() {
+        return renderPatientLayout(
+          '<div class="patient-card" style="max-width:480px;margin:16px auto;">' +
+          '<h1>Forgot Password?</h1><p>This browser-only academic demo cannot send a verified reset email. Real password recovery requires an authentication backend.</p>' +
+          '<p>For the demonstration, use the provided demo login buttons. If necessary, reset this site’s browser storage to restore the original fictional demo accounts (this erases local changes).</p>' +
+          '<button type="button" class="patient-btn patient-btn-primary" data-nav="/login">Patient Login</button> ' +
+          '<button type="button" class="patient-btn patient-btn-secondary" data-nav="/clinic/login">Staff Login</button></div>'
+        );
+      }
+      function renderResetPasswordPage() { return renderForgotPasswordPage(); }
+
+      // Access Denied Page (/access-denied) when a Patient tries to open /clinic/*
+      function renderAccessDeniedPage() {
+        return renderPatientLayout(
+          '<div class="patient-card" style="max-width:560px; margin:24px auto; text-align:center; border:2px solid var(--danger-border); background:var(--danger-light);">' +
+            '<div style="font-size:42px; margin-bottom:8px;">🛡️</div>' +
+            '<h1 style="font-size:26px; font-weight:800; color:var(--danger); margin:0 0 8px;">Access Denied (403)</h1>' +
+            '<p style="color:#7f1d1d; font-size:15.5px; margin:0 0 16px;">' +
+              'Your account role is <strong>patient</strong>. Patients are strictly restricted from accessing Clinic Console routes (<code>' + escapeHtml(state.deniedAttemptPath || '/clinic') + '</code>).' +
+            '</p>' +
+            '<button type="button" class="patient-btn patient-btn-primary" data-nav="/app/find-doctor">Return to Patient Portal (/app/find-doctor)</button>' +
+          '</div>'
+        );
+      }
+
+      // Patient Page: Find Doctor (/app/find-doctor)
+      function renderPatientFindDoctorPage() {
+        const specialties = Array.from(new Set(doctorsStore.map(d => d.specialty))).sort();
+        const filtered = doctorsStore.filter(doc => {
+          const q = state.searchQuery.toLowerCase().trim();
+          const matchQ = !q || doc.name.toLowerCase().includes(q) || doc.specialty.toLowerCase().includes(q);
+          const matchS = state.specialtyFilter === 'ALL' || doc.specialty === state.specialtyFilter;
+          return matchQ && matchS;
+        });
+
+        const specialtyOpts = ['<option value="ALL">All Specialties</option>']
+          .concat(specialties.map(s => '<option value="' + escapeHtml(s) + '"' + (state.specialtyFilter === s ? ' selected' : '') + '>' + escapeHtml(s) + '</option>'))
+          .join('');
+
+        const assistant = doctorsStore.flatMap(d => slotsStore.filter(s => s.doctor_id === d.id && !isSlotBooked(s.id) && new Date(s.start_at) > new Date()).map(s => ({d,s}))).sort((a,b) => new Date(a.s.start_at)-new Date(b.s.start_at)).find(x => filtered.some(d => d.id === x.d.id));
+        const assistantHtml = '<div class="patient-card" style="margin-bottom:24px;padding:20px;"><strong>Appointment Assistant (labelled mock)</strong><p style="color:var(--p-muted);margin:6px 0;">Uses the doctor/specialty filters below to suggest the earliest open future slot. No AI API or medical advice.</p>' +
+          (assistant ? '<p>' + escapeHtml(assistant.d.name) + ' · ' + escapeHtml(formatDateHeading(getDateKey(assistant.s.start_at))) + ' · ' + escapeHtml(formatSlotRange(assistant.s)) + '</p><button type="button" class="patient-btn patient-btn-secondary" data-action="patient-view-slots" data-doctor-id="' + escapeHtml(assistant.d.id) + '">View suggested doctor</button>' : '<p>No matching future slots.</p>') + '</div>';
+        return renderPatientLayout(
+          '<div>' +
+            '<div style="margin-bottom:24px;">' +
+              '<h1 style="font-size:30px; font-weight:800; margin:0 0 6px;">Hello, ' + escapeHtml(state.profile.full_name) + ' 👋</h1>' +
+              '<p style="color:var(--p-muted); font-size:16px; margin:0;">Find a compassionate specialist below and choose an available appointment slot.</p>' +
+            '</div>' +
+
+            '<div class="patient-card" style="margin-bottom:24px; padding:20px; background:var(--p-brand-soft); border-color:var(--p-brand-border);">' +
+              '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">' +
+                '<div>' +
+                  '<label class="field-label" for="p-doc-search">Search Doctor or Specialty</label>' +
+                  '<input id="p-doc-search" type="search" class="input" placeholder="e.g. Dr. Elena or Cardiology..." value="' + escapeHtml(state.searchQuery) + '">' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label" for="p-doc-specialty">Medical Specialty</label>' +
+                  '<select id="p-doc-specialty" class="select">' + specialtyOpts + '</select>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            assistantHtml +
+            (filtered.length === 0
+              ? '<div class="patient-card" style="text-align:center; padding:40px;">' +
+                  '<p style="font-size:18px; font-weight:700; margin:0 0 8px;">No doctors match your search</p>' +
+                  '<button type="button" class="patient-btn patient-btn-secondary" data-action="reset-filters">Clear Search Filters</button>' +
+                '</div>'
+              : '<div class="doctor-grid">' +
+                  filtered.map(doc => {
+                    const openCount = slotsStore.filter(s => s.doctor_id === doc.id && !isSlotBooked(s.id)).length;
+                    return (
+                      '<article class="patient-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:18px;">' +
+                        '<div>' +
+                          '<span class="specialty-pill">' + escapeHtml(doc.specialty) + '</span>' +
+                          '<h2 style="font-size:21px; font-weight:800; margin:12px 0 6px;">' + escapeHtml(doc.name) + '</h2>' +
+                          '<p style="color:var(--p-muted); font-size:14px; margin:0;">' + openCount + ' open appointment slots available</p>' +
+                        '</div>' +
+                        '<button type="button" class="patient-btn patient-btn-primary" data-action="patient-view-slots" data-doctor-id="' + escapeHtml(doc.id) + '">' +
+                          'See Available Times →' +
+                        '</button>' +
+                      '</article>'
+                    );
+                  }).join('') +
+                '</div>'
+            ) +
+          '</div>'
+        );
+      }
+
+      // Patient Page: Available Slots, Booking Form & Confirmation (/app/available-slots)
+      function renderPatientAvailableSlotsPage() {
+        const chosenDoctor = doctorsStore.find(d => d.id === state.selectedDoctorId) || doctorsStore[0];
+        if (!chosenDoctor) return renderPatientLayout('<div class="patient-card">No doctors available. <button data-nav="/app/find-doctor" class="patient-btn patient-btn-secondary">Back</button></div>');
+
+        if (state.bookingConfirmation) {
+          const c = state.bookingConfirmation;
+          return renderPatientLayout(
+            '<div class="patient-card" style="max-width:600px; margin:0 auto; border:2px solid var(--p-brand); background:var(--p-brand-soft);">' +
+              '<div style="display:flex; align-items:center; gap:14px; margin-bottom:20px;">' +
+                '<div class="patient-logo-icon" style="border-radius:999px;">✓</div>' +
+                '<div>' +
+                  '<h1 style="font-size:24px; font-weight:800; margin:0;">Your Visit is Confirmed!</h1>' +
+                  '<p style="color:var(--p-muted); margin:2px 0 0;">Linked to your demo patient profile (' + escapeHtml(state.profile.full_name) + ').</p>' +
+                '</div>' +
+              '</div>' +
+              '<div style="background:#ffffff; border:1px solid var(--p-brand-border); border-radius:10px; padding:18px; margin-bottom:20px; display:grid; gap:10px;">' +
+                '<div><strong>Booking Reference:</strong> ' + escapeHtml(c.id) + '</div>' +
+                '<div><strong>Doctor:</strong> ' + escapeHtml(c.doctorName) + ' (' + escapeHtml(c.specialty) + ')</div>' +
+                '<div><strong>Date &amp; Time:</strong> ' + escapeHtml(c.dateLabel) + ' at ' + escapeHtml(c.timeLabel) + '</div>' +
+                '<div><strong>Reason for Visit:</strong> ' + escapeHtml(c.reason) + '</div>' +
+              '</div>' +
+              '<div style="display:flex; gap:12px; flex-wrap:wrap;">' +
+                '<button type="button" class="patient-btn patient-btn-primary" data-nav="/app/my-appointments">Go to My Appointments</button>' +
+                '<button type="button" class="patient-btn patient-btn-secondary" data-action="clear-confirmation">Book Another Visit</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        const docOptions = doctorsStore.map(d => (
+          '<option value="' + escapeHtml(d.id) + '"' + (chosenDoctor && d.id === chosenDoctor.id ? ' selected' : '') + '>' +
+            escapeHtml(d.name) + ' — ' + escapeHtml(d.specialty) +
+          '</option>'
+        )).join('');
+
+        const docSlots = chosenDoctor
+          ? slotsStore.filter(s => s.doctor_id === chosenDoctor.id).sort((a, b) => a.start_at.localeCompare(b.start_at))
+          : [];
+
+        const grouped = {};
+        docSlots.forEach(s => {
+          const k = getDateKey(s.start_at);
+          if (!grouped[k]) grouped[k] = [];
+          grouped[k].push(s);
+        });
+        const dates = Object.keys(grouped).sort();
+
+        let bookingFormHtml = '';
+        if (state.selectedSlotId && chosenDoctor) {
+          const slot = slotsStore.find(s => s.id === state.selectedSlotId);
+          if (slot && !isSlotBooked(slot.id)) {
+            bookingFormHtml = (
+              '<div class="patient-card" style="margin-top:28px; border:2px solid var(--p-brand);">' +
+                '<h2 style="font-size:20px; font-weight:800; margin:0 0 6px;">Complete Your Booking</h2>' +
+                '<p style="color:var(--p-muted); margin:0 0 16px;">' +
+                  'Booking with <strong>' + escapeHtml(chosenDoctor.name) + '</strong> on <strong>' +
+                  escapeHtml(formatDateHeading(getDateKey(slot.start_at))) + ' (' + escapeHtml(formatSlotRange(slot)) + ')</strong>' +
+                '</p>' +
+                '<form id="patient-booking-form" novalidate>' +
+                  '<div class="field-group">' +
+                    '<label class="field-label" for="p-booking-reason">Reason for Visit (5–200 characters)</label>' +
+                    '<textarea id="p-booking-reason" class="textarea" rows="3" placeholder="Please share your symptoms or checkup reason..." required>' + escapeHtml(state.bookingReason) + '</textarea>' +
+                  '</div>' +
+                  '<div style="display:flex; gap:12px;">' +
+                    '<button type="submit" class="patient-btn patient-btn-primary">Confirm Appointment</button>' +
+                    '<button type="button" class="patient-btn patient-btn-secondary" data-action="cancel-slot-pick">Cancel</button>' +
+                  '</div>' +
+                '</form>' +
+              '</div>'
+            );
+          }
+        }
+
+        return renderPatientLayout(
+          '<div>' +
+            '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px;">' +
+              '<div>' +
+                '<button type="button" style="background:none; border:none; color:var(--p-brand); font-weight:700; cursor:pointer; padding:0; margin-bottom:6px;" data-nav="/app/find-doctor">← Back to Find Doctor</button>' +
+                '<h1 style="font-size:28px; font-weight:800; margin:0;">Choose an Available Time Slot</h1>' +
+              '</div>' +
+              '<div style="min-width:260px;">' +
+                '<label class="field-label" for="p-switch-doc">Selected Doctor</label>' +
+                '<select id="p-switch-doc" class="select">' + docOptions + '</select>' +
+              '</div>' +
+            '</div>' +
+
+            (dates.length === 0
+              ? '<div class="patient-card" style="text-align:center;"><p>No slots available for this doctor.</p></div>'
+              : dates.map(dKey => (
+                  '<div style="margin-bottom:24px;">' +
+                    '<h3 style="font-size:17px; font-weight:700; margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--p-border);">' + escapeHtml(formatDateHeading(dKey)) + '</h3>' +
+                    '<div class="slots-grid">' +
+                      grouped[dKey].map(slot => {
+                        const booked = isSlotBooked(slot.id);
+                        const selected = state.selectedSlotId === slot.id;
+                        return (
+                          '<button type="button" class="slot-btn' + (selected ? ' selected' : '') + '" ' +
+                            (booked ? 'disabled' : 'data-action="pick-slot" data-slot-id="' + escapeHtml(slot.id) + '"') + '>' +
+                            '<span style="font-size:16px; font-weight:800;">' + escapeHtml(formatSlotRange(slot)) + '</span>' +
+                            '<span style="font-size:13px; font-weight:600;">' + (booked ? 'Unavailable (Booked)' : (selected ? '✓ Selected' : 'Available — Click to book')) + '</span>' +
+                          '</button>'
+                        );
+                      }).join('') +
+                    '</div>' +
+                  '</div>'
+                )).join('')
+            ) +
+            bookingFormHtml +
+          '</div>'
+        );
+      }
+
+      // Patient Page: My Appointments (/app/my-appointments)
+      function renderPatientAppointmentsPage() {
+        const myAppts = rlsDb.getVisibleAppointments().slice().reverse();
+
+        return renderPatientLayout(
+          '<div>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">' +
+              '<div>' +
+                '<h1 style="font-size:28px; font-weight:800; margin:0 0 4px;">My Appointments</h1>' +
+                '<p style="color:var(--p-muted); margin:0;">Showing only appointments belonging to <strong>' + escapeHtml(state.profile.full_name) + '</strong> (enforced by Supabase RLS).</p>' +
+              '</div>' +
+              '<button type="button" class="patient-btn patient-btn-primary" data-nav="/app/find-doctor">+ Book New Appointment</button>' +
+            '</div>' +
+
+            (myAppts.length === 0
+              ? '<div class="patient-card" style="text-align:center; padding:44px;">' +
+                  '<h2 style="font-size:20px; margin:0 0 8px;">You have no appointments yet</h2>' +
+                  '<p style="color:var(--p-muted); margin:0 0 18px;">Find a doctor to schedule your first appointment.</p>' +
+                  '<button type="button" class="patient-btn patient-btn-primary" data-nav="/app/find-doctor">Find a Doctor</button>' +
+                '</div>'
+              : '<div style="display:flex; flex-direction:column; gap:16px;">' +
+                  myAppts.map(appt => {
+                    const slot = slotsStore.find(s => s.id === appt.slot_id);
+                    const doc = slot ? doctorsStore.find(d => d.id === slot.doctor_id) : null;
+                    const isConfirmed = appt.status === 'confirmed';
+                    return (
+                      '<div class="patient-card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">' +
+                        '<div>' +
+                          '<div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">' +
+                            '<span style="font-size:19px; font-weight:800;">' + escapeHtml(doc ? doc.name : 'Doctor') + '</span>' +
+                            (doc ? '<span class="specialty-pill">' + escapeHtml(doc.specialty) + '</span>' : '') +
+                            '<span class="status-badge ' + (isConfirmed ? 'status-confirmed' : 'status-cancelled') + '">' + escapeHtml(appt.status) + '</span>' +
+                          '</div>' +
+                          '<div style="font-weight:700; color:var(--p-ink); margin-bottom:4px;">' +
+                            (slot ? escapeHtml(formatDateHeading(getDateKey(slot.start_at))) + ' · ' + escapeHtml(formatSlotRange(slot)) : escapeHtml(appt.slot_id)) +
+                          '</div>' +
+                          '<div style="font-size:14.5px; color:var(--p-muted);">Reason: ' + escapeHtml(appt.reason) + ' (Ref: ' + escapeHtml(appt.id) + ')</div>' +
+                        '</div>' +
+                        '<div>' +
+                          (isConfirmed
+                            ? '<button type="button" class="patient-btn patient-btn-danger" style="padding:10px 18px; font-size:14px;" data-action="patient-cancel-appt" data-appt-id="' + escapeHtml(appt.id) + '">Cancel Visit</button>'
+                            : '<span style="font-size:13px; color:var(--cancelled-ink); font-weight:600;">Cancelled</span>') +
+                        '</div>' +
+                      '</div>'
+                    );
+                  }).join('') +
+                '</div>'
+            ) +
+          '</div>'
+        );
+      }
+
+      // =========================================================================
+      // 8. INTERFACE B: CLINIC STAFF LOGIN & CLINIC CONSOLE (/clinic/*)
+      // =========================================================================
+
+      // 3. Separate Dark Admin Clinic Staff Login (/clinic/login)
+      function renderClinicLoginPage() {
+        return (
+          '<div class="clinic-auth-shell">' +
+            '<div class="clinic-auth-card">' +
+              '<div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">' +
+                '<span class="clinic-brand-badge">STAFF</span>' +
+                '<div>' +
+                  '<div style="font-size:18px; font-weight:800; color:#ffffff;">CLINIC ADMIN CONSOLE</div>' +
+                  '<div style="font-size:12px; color:#94a3b8;">Restricted Reception &amp; Staff Portal (/clinic/login)</div>' +
+                '</div>' +
+              '</div>' +
+              renderAlerts() +
+              '<form id="clinic-login-form" novalidate>' +
+                '<div class="field-group">' +
+                  '<label class="field-label" style="color:#cbd5e1;" for="clinic-email">Staff Email</label>' +
+                  '<input id="clinic-email" type="email" class="clinic-input" placeholder="reception@clinic.med" required>' +
+                '</div>' +
+                '<div class="field-group">' +
+                  '<label class="field-label" style="color:#cbd5e1;" for="clinic-password">Staff Password</label>' +
+                  '<input id="clinic-password" type="password" class="clinic-input" placeholder="••••••••••••" required>' +
+                '</div>' +
+                '<button type="submit" class="clinic-btn clinic-btn-primary" style="width:100%; justify-content:center; padding:11px; font-size:14px;">Sign In to Clinic Console</button>' +
+              '</form>' +
+              '<p><button type="button" class="router-btn" data-nav="/forgot-password">Forgot Password?</button> <button type="button" class="router-btn" data-nav="/">Home</button></p>' +
+              '<div style="margin-top:16px; padding-top:14px; border-top:1px solid #334155; font-size:12.5px; color:#94a3b8;">' +
+                'Demo staff account is pre-seeded. Public staff registration is disabled in this version.' +
+              '</div>' +
+              '<div style="margin-top:14px; padding:12px; background:#0f172a; border:1px solid #334155; border-radius:6px; font-size:12px;">' +
+                '<div style="font-weight:700; color:#38bdf8; margin-bottom:8px;">Test Clinic Login Scenarios:</div>' +
+                '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                  '<button type="button" class="router-btn" style="background:#2563eb; border-color:#3b82f6;" data-action="fill-demo-reception">Fill Reception Staff</button>' +
+                  '<button type="button" class="router-btn" style="background:#7f1d1d; border-color:#991b1b;" data-action="fill-patient-on-clinic">Test Patient on Clinic Login</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Shared ClinicLayout (/clinic/dashboard, /clinic/doctors, /clinic/slots, /clinic/appointments)
+      function renderClinicLayout(pageTitle, pageSubtitle, innerHtml) {
+        const path = state.currentPath;
+        const todayStr = getDateKey(new Date().toISOString());
+        const todaysAppointmentsCount = appointmentsStore.filter(a => {
+          if (a.status !== 'confirmed') return false;
+          const slot = slotsStore.find(s => s.id === a.slot_id);
+          return slot && getDateKey(slot.start_at) === todayStr;
+        }).length;
+
+        return (
+          '<div class="clinic-shell">' +
+            '<aside class="clinic-sidebar" aria-label="Clinic Staff Sidebar">' +
+              '<div>' +
+                '<div class="clinic-brand">' +
+                  '<span class="clinic-brand-badge">RX</span>' +
+                  '<div>' +
+                    '<div style="font-weight:800; font-size:15px; color:#ffffff;">CLINIC CONSOLE</div>' +
+                    '<div style="font-size:11px; color:var(--c-sidebar-muted);">Staff Admin System</div>' +
+                  '</div>' +
+                '</div>' +
+                '<nav class="clinic-nav">' +
+                  '<button type="button" class="clinic-nav-btn ' + (path === '/clinic/dashboard' ? 'active' : '') + '" data-nav="/clinic/dashboard">📊 Dashboard</button>' +
+                  '<button type="button" class="clinic-nav-btn ' + (path === '/clinic/doctors' ? 'active' : '') + '" data-nav="/clinic/doctors">🩺 Doctors</button>' +
+                  '<button type="button" class="clinic-nav-btn ' + (path === '/clinic/slots' ? 'active' : '') + '" data-nav="/clinic/slots">🗓️ Slots</button>' +
+                  '<button type="button" class="clinic-nav-btn ' + (path === '/clinic/appointments' ? 'active' : '') + '" data-nav="/clinic/appointments">📋 All Appointments</button>' +
+                '</nav>' +
+              '</div>' +
+              '<div class="clinic-sidebar-footer">' +
+                '<div class="clinic-staff-box">' +
+                  '<div style="font-size:11px; text-transform:uppercase; color:#38bdf8; font-weight:700;">Authenticated Staff</div>' +
+                  '<div style="font-weight:700; color:#ffffff; margin-top:2px;">' + escapeHtml(state.profile.full_name) + '</div>' +
+                  '<div style="font-size:11.5px; color:#94a3b8;">Role: ' + escapeHtml(state.profile.role) + '</div>' +
+                '</div>' +
+                '<button type="button" class="clinic-btn clinic-btn-danger" style="width:100%; justify-content:center;" data-action="logout">Logout to /clinic/login</button>' +
+              '</div>' +
+            '</aside>' +
+            '<main class="clinic-main">' +
+              '<div class="clinic-header-bar">' +
+                '<div>' +
+                  '<h1 class="clinic-title">' + escapeHtml(pageTitle) + '</h1>' +
+                  '<p class="clinic-subtitle">' + escapeHtml(pageSubtitle) + '</p>' +
+                '</div>' +
+                '<span class="router-badge" style="background:#e2e8f0; color:#0f172a; border-color:#cbd5e1;">Route: ' + escapeHtml(path) + '</span>' +
+              '</div>' +
+              renderAlerts() +
+              '<div class="clinic-kpi-grid">' +
+                '<div class="clinic-kpi-card">' +
+                  '<div class="clinic-kpi-label">Total Doctors</div>' +
+                  '<div class="clinic-kpi-value">' + doctorsStore.length + '</div>' +
+                '</div>' +
+                '<div class="clinic-kpi-card">' +
+                  '<div class="clinic-kpi-label">Total Slots</div>' +
+                  '<div class="clinic-kpi-value">' + slotsStore.length + '</div>' +
+                '</div>' +
+                '<div class="clinic-kpi-card">' +
+                  '<div class="clinic-kpi-label">Today’s Appointments</div>' +
+                  '<div class="clinic-kpi-value">' + todaysAppointmentsCount + '</div>' +
+                '</div>' +
+              '</div>' +
+              innerHtml +
+            '</main>' +
+          '</div>'
+        );
+      }
+
+      // Clinic Page 1: Dashboard (/clinic/dashboard)
+      function renderClinicDashboardPage() {
+        const recentAppts = appointmentsStore.slice(-5).reverse();
+        const rows = recentAppts.map(a => {
+          const pat = profilesStore.find(p => p.id === a.patient_id);
+          const slot = slotsStore.find(s => s.id === a.slot_id);
+          const doc = slot ? doctorsStore.find(d => d.id === slot.doctor_id) : null;
+          return (
+            '<tr>' +
+              '<td><code>' + escapeHtml(a.id) + '</code></td>' +
+              '<td><strong>' + escapeHtml(pat ? pat.full_name : a.patient_id) + '</strong></td>' +
+              '<td>' + escapeHtml(doc ? doc.name : 'Unknown') + '</td>' +
+              '<td>' + (slot ? escapeHtml(formatDateHeading(getDateKey(slot.start_at))) + ' ' + escapeHtml(formatSlotRange(slot)) : escapeHtml(a.slot_id)) + '</td>' +
+              '<td><span class="status-badge ' + (a.status === 'confirmed' ? 'status-confirmed' : 'status-cancelled') + '">' + escapeHtml(a.status) + '</span></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        return renderClinicLayout(
+          'Reception Operations Dashboard',
+          'Compact overview of active doctors, published time slots, and patient bookings.',
+          '<div class="clinic-card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">' +
+              '<h2 style="font-size:16px; font-weight:700; margin:0;">Recent Appointments Activity</h2>' +
+              '<div style="display:flex; gap:8px;">' +
+                '<button type="button" class="clinic-btn clinic-btn-secondary" data-nav="/clinic/doctors">Manage Doctors</button>' +
+                '<button type="button" class="clinic-btn clinic-btn-secondary" data-nav="/clinic/slots">Manage Slots</button>' +
+                '<button type="button" class="clinic-btn clinic-btn-primary" data-nav="/clinic/appointments">View All Appointments</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>Booking ID</th><th>Patient Name</th><th>Doctor</th><th>Slot Schedule</th><th>Status</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Clinic Page 2: Manage Doctors (/clinic/doctors) — Add, Edit, Remove
+      function renderClinicDoctorsPage() {
+        const rows = doctorsStore.map(doc => {
+          const isEditing = state.editingDoctorId === doc.id;
+          if (isEditing) {
+            return (
+              '<tr>' +
+                '<td><code>' + escapeHtml(doc.id) + '</code></td>' +
+                '<td><input type="text" id="edit-doc-name-input" class="input" style="padding:6px 10px; font-size:13px;" value="' + escapeHtml(state.editDoctorName) + '"></td>' +
+                '<td><input type="text" id="edit-doc-spec-input" class="input" style="padding:6px 10px; font-size:13px;" value="' + escapeHtml(state.editDoctorSpecialty) + '"></td>' +
+                '<td style="display:flex; gap:6px;">' +
+                  '<button type="button" class="clinic-btn clinic-btn-primary" data-action="save-edit-doctor" data-doc-id="' + escapeHtml(doc.id) + '">Save</button>' +
+                  '<button type="button" class="clinic-btn clinic-btn-secondary" data-action="cancel-edit-doctor">Cancel</button>' +
+                '</td>' +
+              '</tr>'
+            );
+          }
+          return (
+            '<tr>' +
+              '<td><code>' + escapeHtml(doc.id) + '</code></td>' +
+              '<td><strong>' + escapeHtml(doc.name) + '</strong></td>' +
+              '<td>' + escapeHtml(doc.specialty) + '</td>' +
+              '<td style="display:flex; gap:6px;">' +
+                '<button type="button" class="clinic-btn clinic-btn-secondary" data-action="start-edit-doctor" data-doc-id="' + escapeHtml(doc.id) + '">Edit</button>' +
+                '<button type="button" class="clinic-btn clinic-btn-danger" data-action="delete-doctor" data-doc-id="' + escapeHtml(doc.id) + '">Remove</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        return renderClinicLayout(
+          'Manage Doctors',
+          'Reception staff can add, edit, and remove clinic physicians.',
+          '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:20px;">' +
+            '<div class="clinic-card">' +
+              '<h2 style="font-size:16px; font-weight:700; margin:0 0 14px;">Add New Doctor</h2>' +
+              '<form id="clinic-add-doctor-form" novalidate>' +
+                '<div class="field-group">' +
+                  '<label class="field-label" for="c-doc-name">Doctor Full Name</label>' +
+                  '<input id="c-doc-name" type="text" class="input" placeholder="e.g. Dr. Hannah Abbott" required>' +
+                '</div>' +
+                '<div class="field-group">' +
+                  '<label class="field-label" for="c-doc-spec">Medical Specialty</label>' +
+                  '<input id="c-doc-spec" type="text" class="input" placeholder="e.g. Neurology" required>' +
+                '</div>' +
+                '<button type="submit" class="clinic-btn clinic-btn-primary">Add Doctor to Roster</button>' +
+              '</form>' +
+            '</div>' +
+            '<div class="clinic-card">' +
+              '<h2 style="font-size:16px; font-weight:700; margin:0 0 14px;">Active Doctors Directory</h2>' +
+              '<div class="table-wrap">' +
+                '<table>' +
+                  '<thead><tr><th>ID</th><th>Name</th><th>Specialty</th><th>Actions</th></tr></thead>' +
+                  '<tbody>' + rows + '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Clinic Page 3: Manage Slots (/clinic/slots) — Create, Edit, Remove
+      function renderClinicSlotsPage() {
+        const docOpts = doctorsStore.map(d => '<option value="' + escapeHtml(d.id) + '">' + escapeHtml(d.name) + ' (' + escapeHtml(d.specialty) + ')</option>').join('');
+
+        const rows = slotsStore.map(s => {
+          const doc = doctorsStore.find(d => d.id === s.doctor_id);
+          const booked = isSlotBooked(s.id);
+          if (state.editingSlotId === s.id) {
+            return (
+              '<tr>' +
+                '<td><code>' + escapeHtml(s.id) + '</code></td>' +
+                '<td>' + escapeHtml(doc ? doc.name : s.doctor_id) + '</td>' +
+                '<td><input type="datetime-local" id="edit-slot-start-input" class="input" style="padding:4px 8px; font-size:12.5px;" value="' + escapeHtml(state.editSlotStart) + '"></td>' +
+                '<td><input type="datetime-local" id="edit-slot-end-input" class="input" style="padding:4px 8px; font-size:12.5px;" value="' + escapeHtml(state.editSlotEnd) + '"></td>' +
+                '<td>' + (booked ? 'Booked' : 'Available') + '</td>' +
+                '<td style="display:flex; gap:6px;">' +
+                  '<button type="button" class="clinic-btn clinic-btn-primary" data-action="save-edit-slot" data-slot-id="' + escapeHtml(s.id) + '">Save</button>' +
+                  '<button type="button" class="clinic-btn clinic-btn-secondary" data-action="cancel-edit-slot">Cancel</button>' +
+                '</td>' +
+              '</tr>'
+            );
+          }
+          return (
+            '<tr>' +
+              '<td><code>' + escapeHtml(s.id) + '</code></td>' +
+              '<td><strong>' + escapeHtml(doc ? doc.name : s.doctor_id) + '</strong></td>' +
+              '<td>' + escapeHtml(formatDateHeading(getDateKey(s.start_at))) + '</td>' +
+              '<td>' + escapeHtml(formatSlotRange(s)) + '</td>' +
+              '<td><span class="status-badge ' + (booked ? 'status-confirmed' : 'status-cancelled') + '">' + (booked ? 'Booked' : 'Free') + '</span></td>' +
+              '<td style="display:flex; gap:6px;">' +
+                '<button type="button" class="clinic-btn clinic-btn-secondary" data-action="start-edit-slot" data-slot-id="' + escapeHtml(s.id) + '">Edit</button>' +
+                '<button type="button" class="clinic-btn clinic-btn-danger" data-action="delete-slot" data-slot-id="' + escapeHtml(s.id) + '">Remove</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        return renderClinicLayout(
+          'Manage Slots',
+          'Create, edit, and remove appointment time slots across all clinic doctors.',
+          '<div class="clinic-card">' +
+            '<h2 style="font-size:16px; font-weight:700; margin:0 0 14px;">Publish New Appointment Slot</h2>' +
+            '<form id="clinic-add-slot-form" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:end;" novalidate>' +
+              '<div>' +
+                '<label class="field-label" for="c-slot-doc">Doctor</label>' +
+                '<select id="c-slot-doc" class="select">' + docOpts + '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="c-slot-start">Start Time</label>' +
+                '<input id="c-slot-start" type="datetime-local" class="input" value="2025-06-01T09:00" required>' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="c-slot-end">End Time</label>' +
+                '<input id="c-slot-end" type="datetime-local" class="input" value="2025-06-01T09:30" required>' +
+              '</div>' +
+              '<div>' +
+                '<button type="submit" class="clinic-btn clinic-btn-primary" style="width:100%; justify-content:center; padding:11px;">Create Slot</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>' +
+          '<div class="clinic-card">' +
+            '<h2 style="font-size:16px; font-weight:700; margin:0 0 14px;">Published Slots Table (' + slotsStore.length + ')</h2>' +
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>Slot ID</th><th>Doctor</th><th>Date</th><th>Time Window</th><th>Status</th><th>Actions</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Clinic Page 4: All Appointments (/clinic/appointments)
+      function renderClinicAppointmentsPage() {
+        const rows = appointmentsStore.map(a => {
+          const pat = profilesStore.find(p => p.id === a.patient_id);
+          const slot = slotsStore.find(s => s.id === a.slot_id);
+          const doc = slot ? doctorsStore.find(d => d.id === slot.doctor_id) : null;
+          return (
+            '<tr>' +
+              '<td><code>' + escapeHtml(a.id) + '</code></td>' +
+              '<td><strong>' + escapeHtml(pat ? pat.full_name : 'Unknown Patient') + '</strong><br><span style="font-size:11px; color:var(--c-muted);">' + escapeHtml(a.patient_id) + '</span></td>' +
+              '<td>' + escapeHtml(doc ? doc.name : 'Doctor') + '</td>' +
+              '<td>' + (slot ? escapeHtml(formatDateHeading(getDateKey(slot.start_at))) + ' · ' + escapeHtml(formatSlotRange(slot)) : escapeHtml(a.slot_id)) + '</td>' +
+              '<td>' + escapeHtml(a.reason) + '</td>' +
+              '<td><span class="status-badge ' + (a.status === 'confirmed' ? 'status-confirmed' : 'status-cancelled') + '">' + escapeHtml(a.status) + '</span></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        return renderClinicLayout(
+          'All Patient Appointments',
+          'Reception staff can inspect all appointments across every registered patient.',
+          '<div class="clinic-card">' +
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>ID</th><th>Patient (profiles.id)</th><th>Doctor</th><th>Slot</th><th>Reason</th><th>Status</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // =========================================================================
+      // 9. AUTOMATED 10-CASE SECURITY & RLS TEST RUNNER + SQL & ARCHITECTURE MODAL
+      // =========================================================================
+      function renderModal() { modalMount.innerHTML = ''; }
+
+      // =========================================================================
+      // 10. MASTER RENDER & EVENT DELEGATION
+      // =========================================================================
+      function render() {
+        if (state.authChecking) {
+          appMount.innerHTML = (
+            '<div style="min-height:calc(100vh - 45px); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px;">' +
+              '<div class="spinner"></div>' +
+              '<div style="font-weight:700; color:#334155;">Checking demo session and role...</div>' +
+            '</div>'
+          );
+          return;
+        }
+
+        const p = state.currentPath;
+        if (p === '/') {
+          appMount.innerHTML = renderPublicLanding();
+        } else if (p === '/login') {
+          appMount.innerHTML = renderPatientLoginPage();
+        } else if (p === '/signup') {
+          appMount.innerHTML = renderPatientSignupPage();
+        } else if (p === '/clinic/login') {
+          appMount.innerHTML = renderClinicLoginPage();
+        } else if (p === '/forgot-password') {
+          appMount.innerHTML = renderForgotPasswordPage();
+        } else if (p === '/reset-password') {
+          appMount.innerHTML = renderResetPasswordPage();
+        } else if (p === '/access-denied') {
+          appMount.innerHTML = renderAccessDeniedPage();
+        } else if (p === '/app/find-doctor') {
+          appMount.innerHTML = renderPatientFindDoctorPage();
+        } else if (p === '/app/available-slots') {
+          appMount.innerHTML = renderPatientAvailableSlotsPage();
+        } else if (p === '/app/my-appointments') {
+          appMount.innerHTML = renderPatientAppointmentsPage();
+        } else if (p === '/clinic/dashboard') {
+          appMount.innerHTML = renderClinicDashboardPage();
+        } else if (p === '/clinic/doctors') {
+          appMount.innerHTML = renderClinicDoctorsPage();
+        } else if (p === '/clinic/slots') {
+          appMount.innerHTML = renderClinicSlotsPage();
+        } else if (p === '/clinic/appointments') {
+          appMount.innerHTML = renderClinicAppointmentsPage();
+        } else {
+          appMount.innerHTML = renderPatientLoginPage();
+        }
+
+        renderModal();
+        bindFormsAndInputs();
+      }
+
+      function bindFormsAndInputs() {
+        // Patient Login Form
+        const patLoginForm = document.getElementById('patient-login-form');
+        if (patLoginForm) {
+          patLoginForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            state.alertError = '';
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            try {
+              const { profile } = await authEngine.signInWithPassword(email, password, 'patient');
+              if (profile.role === 'reception') {
+                navigate('/clinic/dashboard');
+              } else {
+                navigate('/app/find-doctor');
+              }
+            } catch (err) {
+              state.alertError = err.message;
+              render();
+            }
+          });
+        }
+
+        // Patient Signup Form
+        const patSignupForm = document.getElementById('patient-signup-form');
+        if (patSignupForm) {
+          patSignupForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            state.alertError = '';
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const pw = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            try {
+              await authEngine.signUpPatient(name, email, pw, confirm);
+              state.alertSuccess = 'Patient account created! Welcome to CareFirst.';
+              navigate('/app/find-doctor', { keepAlerts: true });
+            } catch (err) {
+              state.alertError = err.message;
+              render();
+            }
+          });
+        }
+
+        // Clinic Staff Login Form
+        const clinicLoginForm = document.getElementById('clinic-login-form');
+        if (clinicLoginForm) {
+          clinicLoginForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            state.alertError = '';
+            const email = document.getElementById('clinic-email').value;
+            const password = document.getElementById('clinic-password').value;
+            try {
+              await authEngine.signInWithPassword(email, password, 'clinic');
+              navigate('/clinic/dashboard');
+            } catch (err) {
+              state.alertError = err.message;
+              render();
+            }
+          });
+        }
+
+        // Patient Doctor Search & Specialty Filter
+        const searchInput = document.getElementById('p-doc-search');
+        if (searchInput) {
+          searchInput.addEventListener('input', function (e) {
+            state.searchQuery = e.target.value;
+            const pos = e.target.selectionStart;
+            render();
+            const next = document.getElementById('p-doc-search');
+            if (next) {
+              next.focus();
+              try { next.setSelectionRange(pos, pos); } catch (_) {}
+            }
+          });
+        }
+
+        const specSelect = document.getElementById('p-doc-specialty');
+        if (specSelect) {
+          specSelect.addEventListener('change', function (e) {
+            state.specialtyFilter = e.target.value;
+            render();
+          });
+        }
+
+        const switchDoc = document.getElementById('p-switch-doc');
+        if (switchDoc) {
+          switchDoc.addEventListener('change', function (e) {
+            state.selectedDoctorId = e.target.value;
+            state.selectedSlotId = null;
+            state.bookingConfirmation = null;
+            render();
+          });
+        }
+
+        const reasonInput = document.getElementById('p-booking-reason');
+        if (reasonInput) {
+          reasonInput.addEventListener('input', function (e) {
+            state.bookingReason = e.target.value;
+          });
+        }
+
+        // Patient Booking Form
+        const bookingForm = document.getElementById('patient-booking-form');
+        if (bookingForm) {
+          bookingForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            state.alertError = '';
+            try {
+              const slot = slotsStore.find(s => s.id === state.selectedSlotId);
+              const doc = slot ? doctorsStore.find(d => d.id === slot.doctor_id) : null;
+              const appt = rlsDb.createAppointment(state.selectedSlotId, state.bookingReason);
+              state.bookingConfirmation = {
+                id: appt.id,
+                doctorName: doc ? doc.name : 'Clinic Doctor',
+                specialty: doc ? doc.specialty : 'General',
+                dateLabel: formatDateHeading(getDateKey(slot.start_at)),
+                timeLabel: formatSlotRange(slot),
+                reason: appt.reason
+              };
+              state.selectedSlotId = null;
+              state.bookingReason = '';
+              render();
+            } catch (err) {
+              state.alertError = err.message;
+              render();
+            }
+          });
+        }
+
+        // Clinic Add Doctor Form
+        const addDocForm = document.getElementById('clinic-add-doctor-form');
+        if (addDocForm) {
+          addDocForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            state.alertError = '';
+            const name = document.getElementById('c-doc-name').value;
+            const spec = document.getElementById('c-doc-spec').value;
+            try {
+              rlsDb.addDoctor(name, spec);
+              state.alertSuccess = 'Doctor added to clinic roster.';
+              render();
+            } catch (err) {
+              state.alertError = err.message;
+              render();
+            }
+          });
+        }
+
+        // Clinic Add Slot Form
+        const addSlotForm = document.getElementById('clinic-add-slot-form');
+        if (addSlotForm) {
+          addSlotForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            state.alertError = '';
+            const docId = document.getElementById('c-slot-doc').value;
+            const start = document.getElementById('c-slot-start').value;
+            const end = document.getElementById('c-slot-end').value;
+            try {
+              rlsDb.addSlot(docId, start, end);
+              state.alertSuccess = 'New time slot published.';
+              render();
+            } catch (err) {
+              state.alertError = err.message;
+              render();
+            }
+          });
+        }
+      }
+
+      // Simulated URL bar submit
+      document.getElementById('router-url-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        navigate(routerUrlInput.value);
+      });
+
+      // Global Click Delegation
+      document.addEventListener('click', function (e) {
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+          const target = navBtn.getAttribute('data-nav');
+          navigate(target);
+          return;
+        }
+
+        const actBtn = e.target.closest('[data-action]');
+        if (!actBtn) return;
+        const action = actBtn.getAttribute('data-action');
+
+        if (action === 'clear-alerts') {
+          state.alertError = '';
+          state.alertSuccess = '';
+          render();
+        } else if (action === 'logout') {
+          authEngine.signOut();
+        } else if (action === 'fill-demo-patient') {
+          const em = document.getElementById('login-email');
+          const pw = document.getElementById('login-password');
+          if (em && pw) {
+            em.value = 'alex.rivera@example.com';
+            pw.value = 'PatientPass123!';
+          }
+        } else if (action === 'fill-demo-patient-2') {
+          const em = document.getElementById('login-email');
+          const pw = document.getElementById('login-password');
+          if (em && pw) {
+            em.value = 'jordan.taylor@example.com';
+            pw.value = 'PatientPass123!';
+          }
+        } else if (action === 'fill-demo-reception') {
+          const em = document.getElementById('clinic-email');
+          const pw = document.getElementById('clinic-password');
+          if (em && pw) {
+            em.value = 'reception@clinic.med';
+            pw.value = 'ClinicAdmin123!';
+          }
+        } else if (action === 'fill-patient-on-clinic') {
+          const em = document.getElementById('clinic-email');
+          const pw = document.getElementById('clinic-password');
+          if (em && pw) {
+            em.value = 'alex.rivera@example.com';
+            pw.value = 'PatientPass123!';
+          }
+        } else if (action === 'reset-filters') {
+          state.searchQuery = '';
+          state.specialtyFilter = 'ALL';
+          render();
+        } else if (action === 'patient-view-slots') {
+          state.selectedDoctorId = actBtn.getAttribute('data-doctor-id');
+          state.selectedSlotId = null;
+          state.bookingConfirmation = null;
+          navigate('/app/available-slots');
+        } else if (action === 'pick-slot') {
+          state.selectedSlotId = actBtn.getAttribute('data-slot-id');
+          render();
+        } else if (action === 'cancel-slot-pick') {
+          state.selectedSlotId = null;
+          state.bookingReason = '';
+          render();
+        } else if (action === 'clear-confirmation') {
+          state.bookingConfirmation = null;
+          render();
+        } else if (action === 'patient-cancel-appt') {
+          const apptId = actBtn.getAttribute('data-appt-id');
+          try {
+            rlsDb.cancelAppointment(apptId);
+            state.alertSuccess = 'Appointment ' + apptId + ' has been cancelled.';
+            render();
+          } catch (err) {
+            state.alertError = err.message;
+            render();
+          }
+        } else if (action === 'start-edit-doctor') {
+          const docId = actBtn.getAttribute('data-doc-id');
+          const doc = doctorsStore.find(d => d.id === docId);
+          if (doc) {
+            state.editingDoctorId = doc.id;
+            state.editDoctorName = doc.name;
+            state.editDoctorSpecialty = doc.specialty;
+            render();
+          }
+        } else if (action === 'cancel-edit-doctor') {
+          state.editingDoctorId = null;
+          render();
+        } else if (action === 'save-edit-doctor') {
+          const docId = actBtn.getAttribute('data-doc-id');
+          const nameEl = document.getElementById('edit-doc-name-input');
+          const specEl = document.getElementById('edit-doc-spec-input');
+          try {
+            rlsDb.updateDoctor(docId, nameEl ? nameEl.value : '', specEl ? specEl.value : '');
+            state.editingDoctorId = null;
+            state.alertSuccess = 'Doctor record updated.';
+            render();
+          } catch (err) {
+            state.alertError = err.message;
+            render();
+          }
+        } else if (action === 'delete-doctor') {
+          const docId = actBtn.getAttribute('data-doc-id');
+          try {
+            rlsDb.deleteDoctor(docId);
+            state.alertSuccess = 'Doctor removed.';
+            render();
+          } catch (err) {
+            state.alertError = err.message;
+            render();
+          }
+        } else if (action === 'start-edit-slot') {
+          const slotId = actBtn.getAttribute('data-slot-id');
+          const slot = slotsStore.find(s => s.id === slotId);
+          if (slot) {
+            state.editingSlotId = slot.id;
+            state.editSlotDoctorId = slot.doctor_id;
+            state.editSlotStart = slot.start_at;
+            state.editSlotEnd = slot.end_at;
+            render();
+          }
+        } else if (action === 'cancel-edit-slot') {
+          state.editingSlotId = null;
+          render();
+        } else if (action === 'save-edit-slot') {
+          const slotId = actBtn.getAttribute('data-slot-id');
+          const slot = slotsStore.find(s => s.id === slotId);
+          const startEl = document.getElementById('edit-slot-start-input');
+          const endEl = document.getElementById('edit-slot-end-input');
+          try {
+            rlsDb.updateSlot(slotId, slot.doctor_id, startEl ? startEl.value : slot.start_at, endEl ? endEl.value : slot.end_at);
+            state.editingSlotId = null;
+            state.alertSuccess = 'Slot updated.';
+            render();
+          } catch (err) {
+            state.alertError = err.message;
+            render();
+          }
+        } else if (action === 'delete-slot') {
+          const slotId = actBtn.getAttribute('data-slot-id');
+          try {
+            rlsDb.deleteSlot(slotId);
+            state.alertSuccess = 'Slot removed.';
+            render();
+          } catch (err) {
+            state.alertError = err.message;
+            render();
+          }
+        } else if (action === 'open-docs-modal') {
+          state.showDocsModal = true;
+          renderModal();
+        } else if (action === 'close-docs-modal') {
+          state.showDocsModal = false;
+          renderModal();
+        } else if (action === 'switch-doc-tab') {
+          state.activeDocTab = actBtn.getAttribute('data-tab');
+          renderModal();
+        } else if (action === 'run-10-tests') {
+          return;
+        }
+      });
+
+      // Static hash routes work under any GitHub Pages repository path.
+      initAuthSeed().then(() => {
+        navigate(location.hash.slice(1) || '/');
+        window.addEventListener('hashchange', () => navigate(location.hash.slice(1) || '/'));
+      }).catch(() => { appMount.textContent = 'Demo could not initialize. Open in a modern browser with site storage enabled.'; });
+    })();
+  </script>
+</body>
+</html>
